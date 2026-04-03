@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TA Scanner — Cup & Handle / MA150</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111418;
+    --surface2: #181c22;
+    --border: #232830;
+    --accent: #00e5a0;
+    --accent2: #f5a623;
+    --red: #ff4f4f;
+    --text: #e8edf3;
+    --muted: #5a6478;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* HEADER */
+  header {
+    padding: 36px 0 28px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+  }
+  .logo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .logo-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .logo-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .logo-title span { color: var(--accent); }
+  .header-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* SEARCH BAR */
+  .search-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+  }
+  .search-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .search-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .search-row-top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 14px;
+  }
+  .search-row-bottom {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .setup-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .setup-section > label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 140px;
+  }
+  .input-group label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  input[type="text"] {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--muted); text-transform: none; letter-spacing: 0; }
+
+  .setup-pills {
+    display: flex;
+    gap: 8px;
+  }
+  .pill {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .pill.active {
+    background: rgba(0,229,160,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pill:hover:not(.active) { border-color: #3a4050; color: var(--text); }
+
+  .scan-btn {
+    background: var(--accent);
+    color: #000;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 11px 28px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .scan-btn:hover { background: #00ffb3; transform: translateY(-1px); }
+  .scan-btn:disabled { background: var(--muted); cursor: not-allowed; transform: none; opacity: 0.5; }
+
+  /* STATUS */
+  .status-bar {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-bar .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.2s infinite;
+    display: none;
+  }
+  .status-bar.loading .dot { display: block; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* RESULTS */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+  .card:hover { border-color: #2e3440; transform: translateY(-2px); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  .card-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ticker-block { display: flex; align-items: center; gap: 14px; }
+  .ticker {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .company-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .setup-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .setup-badge.cup { background: rgba(0,229,160,0.12); color: var(--accent); border: 1px solid rgba(0,229,160,0.25); }
+  .setup-badge.ma150 { background: rgba(245,166,35,0.12); color: var(--accent2); border: 1px solid rgba(245,166,35,0.25); }
+  .setup-badge.bull-flag { background: rgba(100,150,255,0.12); color: #7aaaff; border: 1px solid rgba(100,150,255,0.25); }
+
+  .card-body { padding: 18px 22px; }
+
+  .price-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .price-cell {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .price-cell-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .price-cell-value {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .price-cell-value.current { color: var(--text); }
+  .price-cell-value.entry { color: var(--accent); }
+  .price-cell-value.exit { color: var(--accent2); }
+
+  .upside-chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #000;
+    background: var(--accent);
+    padding: 2px 8px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-top: 3px;
+  }
+
+  .info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .info-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .info-value {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .info-value.earnings {
+    color: #b388ff;
+  }
+  .info-value.sector { color: #64b5f6; }
+  .info-rationale {
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.5;
+    margin-top: 2px;
+  }
+
+  .analysis-box {
+    background: var(--bg);
+    border-left: 2px solid var(--border);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #8a95a8;
+  }
+
+  .signal-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .signal-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .signal-strength {
+    display: flex;
+    gap: 3px;
+  }
+  .signal-block {
+    width: 18px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .signal-block.on { background: var(--accent); }
+
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 13px;
+    grid-column: 1 / -1;
+  }
+  .empty-state .big { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+
+  .disclaimer {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    line-height: 1.8;
+  }
+
+  .error-msg {
+    background: rgba(255,79,79,0.08);
+    border: 1px solid rgba(255,79,79,0.25);
+    border-radius: 8px;
+    padding: 14px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--red);
+    margin-bottom: 20px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">
+      <span class="logo-tag">// Technical Analysis Engine</span>
+      <div class="logo-title">TA<span>.</span>SCAN</div>
+    </div>
+    <div class="header-meta">
+      US Markets · Cap &gt;$1B<br>
+      Cup &amp; Handle · MA150 Setups<br>
+      <span id="currentDate">—</span>
+    </div>
+  </header>
+
+  <div class="search-section">
+    <div class="search-label">// Configure Scan</div>
+    <div class="search-row-top">
+      <div class="input-group">
+        <label>Ticker Symbol</label>
+        <input type="text" id="tickerInput" placeholder="AAPL, NVDA, MSFT…" maxlength="50" />
+      </div>
+    </div>
+    <div class="search-row-bottom">
+      <div class="setup-section">
+        <label>Setup Filter</label>
+        <div class="setup-pills">
+          <div class="pill active" data-setup="cup">Cup &amp; Handle</div>
+          <div class="pill" data-setup="ma150">MA-150</div>
+          <div class="pill" data-setup="bull_flag">Bull Flag</div>
+        </div>
+      </div>
+      <button class="scan-btn" id="scanBtn" onclick="runScan()">▶ Analyze</button>
+    </div>
+  </div>
+
+  <div class="status-bar" id="statusBar">
+    <span class="dot"></span>
+    <span id="statusText">Enter a ticker symbol and click Analyze to begin.</span>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="results-grid" id="resultsGrid">
+    <div class="empty-state">
+      <div class="big">◎</div>
+      Scan results will appear here
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    ⚠ FOR INFORMATIONAL PURPOSES ONLY · NOT FINANCIAL ADVICE<br>
+    AI-generated analysis may contain errors. Always verify with live data before trading.<br>
+    Entry/exit prices are estimates based on technical patterns, not guarantees.
+  </div>
+</div>
+
+<script>
+// Date
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+
+// Setup pill toggle
+let selectedSetup = 'cup';
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    selectedSetup = p.dataset.setup;
+  });
+});
+
+// Enter key
+document.getElementById('tickerInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runScan();
+});
+
+function setStatus(text, loading=false) {
+  const bar = document.getElementById('statusBar');
+  bar.className = 'status-bar' + (loading ? ' loading' : '');
+  document.getElementById('statusText').textContent = text;
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 6000);
+}
+
+async function runScan() {
+  const raw = document.getElementById('tickerInput').value.trim().toUpperCase();
+  if (!raw) { showError('Please enter at least one ticker symbol.'); return; }
+
+  const tickers = raw.split(/[\s,]+/).filter(Boolean).slice(0, 5);
+  const btn = document.getElementById('scanBtn');
+  btn.disabled = true;
+  setStatus(`Scanning ${tickers.join(', ')} via AI…`, true);
+  document.getElementById('resultsGrid').innerHTML = '';
+  document.getElementById('errorMsg').style.display = 'none';
+
+  const setupMap = { cup: 'Cup & Handle', ma150: 'MA-150 (150-day moving average)', bull_flag: 'Bull Flag' };
+  const setupInstruction = `For EACH ticker, return ONE object based on the ${setupMap[selectedSetup]} setup ONLY.`;
+
+  const prompt = `You are an expert stock technical analyst specializing in US equities with market cap above $1 billion.
+
+Analyze the following ticker(s): ${tickers.join(', ')}
+
+${setupInstruction}
+
+Return a JSON array (no markdown, no code blocks, raw JSON only). Each element follows this schema:
+
+{
+  "ticker": "NVDA",
+  "companyName": "NVIDIA Corporation",
+  "sector": "Technology",
+  "marketCap": "$2.8T",
+  "currentPrice": 875.40,
+  "setup": "cup_handle",  // MUST be exactly "cup_handle", "ma150", "bull_flag", or "invalid"
+  "setupDescription": "Brief 1-sentence description of the pattern forming",
+  "entryPrice": 880.00,
+  "entryRationale": "1-sentence reason for entry — MUST reference that volume is expected to be above average at this breakout level (e.g. 'breakout above cup rim on expanding volume, well above 20-day average')",
+  "exitPrice": 1050.00,
+  "exitRationale": "1-sentence reason for exit / target",
+  "stopLossStrict": 858.00,  // MAX 3% below entryPrice — formula: entryPrice * 0.97. This is the strict risk-management stop.
+  "stopLossStrictRationale": "1-sentence note that this is set at 3% below entry for strict risk management",
+  "stopLoss": 820.00,  // Technical stop — below key support level regardless of % distance
+  "stopLossRationale": "1-sentence reason why this technical level invalidates the setup (e.g. below handle low, below MA150, below prior swing low)",
+  "atr14Pct": 2.1,  // Estimated 14-day Average True Range as a PERCENTAGE of current price (e.g. 2.1 means 2.1%). Approximate, based on recent volatility.
+  "atr14Note": "1-sentence context on what this ATR% means for position sizing (e.g. 'Daily moves avg 2.1% — size position so 1 ATR = max 1% portfolio risk')",
+  "signal": 4,  // 1-5 strength rating
+  "earningsDate": "May 22, 2025",
+  "earningsNote": "One-line note about earnings relevance",
+  "riskLevel": "Medium",  // Low / Medium / High
+  "analysis": "2-3 sentence summary of the technical picture for THIS specific setup"
+}
+
+Rules:
+- Use realistic current prices (approximate is fine).
+- entryPrice: must be the breakout/trigger level where volume is expected to surge above the 20-day average volume — state this in entryRationale.
+- stopLossStrict: ALWAYS set to exactly entryPrice * 0.97 (3% below entry). No exceptions.
+- stopLoss: technical stop below the key chart level that invalidates the pattern.
+- atr14: estimate the 14-day ATR in dollar terms based on recent price volatility. Be realistic.
+- For Bull Flag setup: identify the flag pole (sharp rally), the flag (tight consolidation channel), and the breakout level with above-average volume.
+- Earnings date must be the NEXT upcoming quarterly earnings date (estimate if uncertain, prefix with "Est.").
+- If a ticker is not a real US stock above $1B market cap, set setup to "invalid" and explain in analysis.
+- Respond ONLY with the JSON array, no preamble, no explanation.`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1500,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || 'API error');
+
+    const fullText = data.content
+      .filter(b => b.type === 'text')
+      .map(b => b.text)
+      .join('');
+
+    // Extract JSON array from response
+    let jsonStr = fullText.trim();
+    const match = jsonStr.match(/\[[\s\S]*\]/);
+    if (!match) throw new Error('No JSON array found in response');
+    jsonStr = match[0];
+
+    const results = JSON.parse(jsonStr);
+    renderResults(results);
+    setStatus(`Analysis complete · ${results.length} card${results.length>1?'s':''} returned`);
+
+  } catch(err) {
+    console.error(err);
+    setStatus('Error during analysis.');
+    showError('Analysis failed: ' + err.message + '. Please try again.');
+    document.getElementById('resultsGrid').innerHTML = '<div class="empty-state"><div class="big">✕</div>Analysis failed. Please try again.</div>';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderResults(results) {
+  const grid = document.getElementById('resultsGrid');
+  if (!results.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="big">∅</div>No results returned.</div>';
+    return;
+  }
+
+  grid.innerHTML = results.map((r, i) => {
+    const isInvalid = r.setup === 'invalid';
+    const setupClass = r.setup === 'cup_handle' ? 'cup' : (r.setup === 'ma150' ? 'ma150' : (r.setup === 'bull_flag' ? 'bull-flag' : ''));
+    const setupText  = r.setup === 'cup_handle' ? 'Cup & Handle' : (r.setup === 'ma150' ? 'MA-150' : (r.setup === 'bull_flag' ? 'Bull Flag' : 'Invalid'));
+    const upside = r.entryPrice && r.exitPrice
+      ? ((r.exitPrice - r.entryPrice) / r.entryPrice * 100).toFixed(1)
+      : null;
+    const strictStop = r.stopLossStrict || (r.entryPrice ? +(r.entryPrice * 0.97).toFixed(2) : null);
+
+    const signalBlocks = [1,2,3,4,5].map(n =>
+      `<div class="signal-block ${n <= (r.signal||0) ? 'on' : ''}"></div>`
+    ).join('');
+
+    return `
+    <div class="card" style="animation-delay:${i*0.08}s">
+      <div class="card-header">
+        <div class="ticker-block">
+          <span class="ticker">${r.ticker}</span>
+          <div>
+            <div class="company-name">${r.companyName || '—'}</div>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:2px">${r.marketCap || ''}</div>
+          </div>
+        </div>
+        ${!isInvalid
+          ? `<span class="setup-badge ${setupClass}">${setupText}</span>`
+          : '<span class="setup-badge" style="background:rgba(255,79,79,0.1);color:var(--red);border:1px solid rgba(255,79,79,0.25)">Invalid</span>'}
+      </div>
+      <div class="card-body">
+        ${!isInvalid ? `
+        <div class="price-row">
+          <div class="price-cell">
+            <div class="price-cell-label">Current</div>
+            <div class="price-cell-value current">$${r.currentPrice?.toFixed(2) || '—'}</div>
+          </div>
+          <div class="price-cell">
+            <div class="price-cell-label">Entry</div>
+            <div class="price-cell-value entry">$${r.entryPrice?.toFixed(2) || '—'}</div>
+          </div>
+          <div class="price-cell">
+            <div class="price-cell-label">Target</div>
+            <div class="price-cell-value exit">$${r.exitPrice?.toFixed(2) || '—'}</div>
+            ${upside ? `<div><span class="upside-chip">+${upside}%</span></div>` : ''}
+          </div>
+        </div>
+
+        <div class="info-item" style="margin-bottom:12px">
+          <span class="info-label">📊 Entry &amp; Volume</span>
+          <span class="info-rationale" style="color:#4a7a5a">${r.entryRationale || '—'}</span>
+        </div>
+
+        <div style="background:rgba(255,79,79,0.06);border:1px solid rgba(255,79,79,0.15);border-radius:8px;padding:12px 14px;margin-bottom:12px">
+          <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">Stop Loss Levels</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <div style="font-family:var(--mono);font-size:9px;color:#ff8888;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">Strict (−3%)</div>
+              <div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--red)">${strictStop ? '$'+strictStop.toFixed(2) : '—'}</div>
+              <div class="info-rationale" style="color:#7a3f3f;margin-top:3px">${r.stopLossStrictRationale || '3% below entry for strict risk management'}</div>
+            </div>
+            <div>
+              <div style="font-family:var(--mono);font-size:9px;color:#ff8888;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">Technical</div>
+              <div style="font-family:var(--mono);font-size:16px;font-weight:700;color:#e07050">${r.stopLoss ? '$'+r.stopLoss.toFixed(2) : '—'}</div>
+              <div class="info-rationale" style="color:#7a3f3f;margin-top:3px">${r.stopLossRationale || '—'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:rgba(0,229,160,0.05);border:1px solid rgba(0,229,160,0.15);border-radius:8px;padding:12px 14px;margin-bottom:12px">
+          <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px">ATR-14 (Volatility)</div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:5px">
+            <span style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent)">${r.atr14Pct != null ? r.atr14Pct.toFixed(2)+'%' : '—'}</span>
+            <span style="font-family:var(--mono);font-size:10px;color:var(--muted)">14-day avg true range</span>
+          </div>
+          <div class="info-rationale" style="color:#3a7a6a">${r.atr14Note || '—'}</div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-item">
+            <span class="info-label">Sector</span>
+            <span class="info-value sector">${r.sector || '—'}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">📅 Next Earnings</span>
+            <span class="info-value earnings">${r.earningsDate || 'Unknown'}</span>
+          </div>
+        </div>
+
+        ${r.earningsNote ? `<div class="analysis-box" style="margin-bottom:12px;border-left-color:rgba(179,136,255,0.3);color:#9e80cc;font-size:11px">${r.earningsNote}</div>` : ''}
+        <div class="analysis-box">${r.analysis || '—'}</div>
+        <div class="signal-bar">
+          <span class="signal-label">Signal</span>
+          <div class="signal-strength">${signalBlocks}</div>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:6px">${r.signal||0}/5</span>
+          <span style="flex:1"></span>
+          <span style="font-family:var(--mono);font-size:10px;color:var(--muted)">${r.setupDescription || ''}</span>
+        </div>
+        ` : `
+        <div class="analysis-box" style="border-left-color:var(--red);color:var(--red)">${r.analysis || 'This ticker does not qualify for analysis.'}</div>
+        `}
+      </div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
